@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  MapPin,
   Plus,
   Minus,
   Copy,
@@ -159,10 +158,6 @@ export default function Portfolio() {
         <div className="identity">
           <h1 id="name">Abi Tena</h1>
           <p className="role">Full-Stack Developer</p>
-          <p className="location">
-            <MapPin aria-hidden size={22} strokeWidth={1.7} /> Addis Ababa,
-            Ethiopia
-          </p>
         </div>
         <Showcase />
         <div className="spotlight" id="work">
@@ -186,7 +181,7 @@ export default function Portfolio() {
         <h2>About</h2>
         <div>
           <p className="lead">
-            I’m Abi, a developer in Addis Ababa. I build the screens people use
+            I’m Abi, a developer. I build the screens people use
             and the systems that keep their data in sync.
           </p>
           <p className="bodyText">
