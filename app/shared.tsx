@@ -1,12 +1,10 @@
-"use client";
 import React, { useEffect, useRef, useState } from "react";
 import { Sun, Moon, X } from "lucide-react";
 
 export function ThemeToggle() {
-  const [dark, setDark] = useState(false);
-  useEffect(() => {
-    setDark(document.documentElement.dataset.theme === "dark");
-  }, []);
+  const [dark, setDark] = useState(
+    () => document.documentElement.dataset.theme === "dark",
+  );
   const label = dark ? "Use light theme" : "Use dark theme";
   return (
     <button
@@ -18,7 +16,9 @@ export function ThemeToggle() {
         document.documentElement.dataset.theme = value;
         try {
           localStorage.setItem("abi-theme", value);
-        } catch {}
+        } catch {
+          // Browsers can block storage while still allowing a theme switch.
+        }
         setDark(!dark);
       }}
     >
@@ -39,6 +39,7 @@ export function Brand() {
     </svg>
   );
 }
+
 export function NexMark() {
   return (
     <svg
@@ -80,7 +81,10 @@ export function Modal({
       ref={ref}
       className={wide ? "wide" : ""}
       aria-label={title}
-      onCancel={close}
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
       onClick={(e) => {
         if (e.currentTarget === e.target) close();
       }}

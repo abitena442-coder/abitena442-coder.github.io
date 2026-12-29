@@ -1,17 +1,18 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
-import { day, pretty, money, paidRows, type Store } from "../../lib/nexora";
+import { day, pretty, money } from "../../lib/format";
+import { paidRows, type Store } from "../../lib/nexora";
 
-export function Report({ store, full }: { store: Store; full: boolean }) {
-  const [period, setPeriod] = useState(30),
-    [hover, setHover] = useState<number | null>(null);
-  const dates = Array.from({ length: period }, (_, i) => day(1 - period + i));
+function summarize(store: Store, period: number) {
+  const dates = Array.from({ length: period }, (_, i) => day(i + 1 - period));
   const sales = paidRows(store).filter(
-    (row) => row.date >= dates[0] && row.date <= day(),
+    (row) => row.date >= dates[0] && row.date <= dates[period - 1],
   );
-  const values = dates.map((d) =>
-    sales.filter((r) => r.date === d).reduce((x, r) => x + r.amount, 0),
-  );
+  const daily = new Map<string, number>();
+  for (const sale of sales) {
+    daily.set(sale.date, (daily.get(sale.date) ?? 0) + sale.amount);
+  }
+  const values = dates.map((date) => daily.get(date) ?? 0);
   const totals: number[] = [];
   let total = 0;
   values.forEach((v) => {
@@ -24,13 +25,23 @@ export function Report({ store, full }: { store: Store; full: boolean }) {
       155 - (144 * v) / max,
     ]);
   const path = "M" + pts.map((pt) => pt.join(",")).join(" L");
-  const i = hover == null ? period - 1 : Math.min(hover, period - 1);
   const csv = [
     "Date,Source,Reference,Amount (USD)",
     ...sales.map((v) =>
       [v.date, v.source, v.ref, (v.amount / 100).toFixed(2)].join(","),
     ),
   ].join("\r\n");
+  return { dates, sales, values, totals, total, pts, path, csv };
+}
+
+export function Report({ store, full }: { store: Store; full: boolean }) {
+  const [period, setPeriod] = useState(30),
+    [hover, setHover] = useState<number | null>(null);
+  const { dates, sales, values, totals, total, pts, path, csv } = useMemo(
+    () => summarize(store, period),
+    [store, period],
+  );
+  const i = hover == null ? period - 1 : Math.min(hover, period - 1);
   return (
     <>
       <section className="box report">

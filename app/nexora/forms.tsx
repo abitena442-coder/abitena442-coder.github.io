@@ -1,9 +1,7 @@
+import { day, times, money } from "../../lib/format";
 import { useState } from "react";
 import {
-  free,
-  day,
-  times,
-  money,
+  isSlotAvailable,
   type Store,
   type Change,
   type Booking,
@@ -12,6 +10,7 @@ import {
 } from "../../lib/nexora";
 
 export type Save = (change: Change) => void;
+
 export function PersonSelect({
   store,
   value,
@@ -23,18 +22,19 @@ export function PersonSelect({
     <label>
       Customer
       <select name="client" defaultValue={value} required>
-        {store.people.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.name} · {p.email}
+        {store.people.map((person) => (
+          <option key={person.id} value={person.id}>
+            {person.name} · {person.email}
           </option>
         ))}
       </select>
     </label>
   );
 }
+
 export function BookingForm({
-  store: s,
-  record: b,
+  store,
+  record,
   customer,
   save,
 }: {
@@ -43,34 +43,36 @@ export function BookingForm({
   customer?: string;
   save: Save;
 }) {
-  const [date, setDate] = useState(b?.day || day(1)),
-    [staff, setStaff] = useState(b?.staff || s.staff[0]);
-  const [time, setTime] = useState(b?.time || "");
-  const slots = times.filter((t) => free(s, staff, date, t, b?.id));
+  const [date, setDate] = useState(record?.day || day(1));
+  const [staff, setStaff] = useState(record?.staff || store.staff[0]);
+  const [time, setTime] = useState(record?.time || "");
+  const slots = times.filter((t) =>
+    isSlotAvailable(store, staff, date, t, record?.id),
+  );
   const current = slots.includes(time) ? time : slots[0] || "";
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        const f = new FormData(e.currentTarget);
+        const form = new FormData(e.currentTarget);
         save({
           type: "booking",
-          id: b?.id,
-          client: String(f.get("client")),
-          service: String(f.get("service")),
+          id: record?.id,
+          client: String(form.get("client")),
+          service: String(form.get("service")),
           staff,
           day: date,
           time: current,
         });
       }}
     >
-      <PersonSelect store={s} value={b?.client || customer} />
+      <PersonSelect store={store} value={record?.client || customer} />
       <label>
         Service · 60 minutes
-        <select required name="service" defaultValue={b?.service}>
-          {s.services.map((v) => (
-            <option key={v.name} value={v.name}>
-              {v.name} · {money(v.price)}
+        <select required name="service" defaultValue={record?.service}>
+          {store.services.map((service) => (
+            <option key={service.name} value={service.name}>
+              {service.name} · {money(service.price)}
             </option>
           ))}
         </select>
@@ -79,8 +81,8 @@ export function BookingForm({
         <label>
           Staff
           <select value={staff} onChange={(e) => setStaff(e.target.value)}>
-            {s.staff.map((v) => (
-              <option key={v}>{v}</option>
+            {store.staff.map((member) => (
+              <option key={member}>{member}</option>
             ))}
           </select>
         </label>
@@ -115,12 +117,13 @@ export function BookingForm({
       {!current && (
         <p>Choose a different day or staff member for available hours.</p>
       )}
-      <button className="solid" disabled={!current || s.paused}>
-        {b ? "Save changes" : "Confirm booking"}
+      <button className="solid" disabled={!current || store.paused}>
+        {record ? "Save changes" : "Confirm booking"}
       </button>
     </form>
   );
 }
+
 export function CustomerForm({
   person,
   save,
@@ -132,13 +135,13 @@ export function CustomerForm({
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        const f = new FormData(e.currentTarget);
+        const form = new FormData(e.currentTarget);
         save({
           type: "customer",
           id: person?.id,
-          name: String(f.get("name")),
-          email: String(f.get("email")),
-          notes: String(f.get("notes")),
+          name: String(form.get("name")),
+          email: String(form.get("email")),
+          notes: String(form.get("notes")),
         });
       }}
     >
@@ -177,6 +180,7 @@ export function CustomerForm({
     </form>
   );
 }
+
 export function ItemForm({
   product,
   kind,
@@ -190,15 +194,15 @@ export function ItemForm({
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        const f = new FormData(e.currentTarget),
-          name = String(f.get("name")),
-          price = Math.round(Number(f.get("price")) * 100);
+        const form = new FormData(e.currentTarget),
+          name = String(form.get("name")),
+          price = Math.round(Number(form.get("price")) * 100);
         if (kind === "product")
           save({
             type: kind,
             name,
             price,
-            stock: Number(f.get("stock")),
+            stock: Number(form.get("stock")),
             id: product?.id,
           });
         else if (kind === "service") save({ type: kind, name, price });

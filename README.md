@@ -1,29 +1,31 @@
-# Abi Tena — Full-Stack Developer
+# Abi Tena
 
-[Visit the portfolio](https://abitena442-coder.github.io/) · [Open the Nexora demo](https://abitena442-coder.github.io/?view=nexora)
+[Portfolio](https://abitena442-coder.github.io/) · [Nexora demo](https://abitena442-coder.github.io/?view=nexora) · [API guide](https://abitena442-coder.github.io/?view=api-guide)
 
-A personal portfolio and interactive Nexora demo for a photo studio and a ceramics shop. Open the project to schedule a service, see a customer's history, order a print or download a sales report.
+Nexora follows a studio visit from booking through checkout. Schedule a portrait session at Northlight Studio, mark it complete, then sell a print to the same customer. Their profile shows both transactions. The sales report includes the completed session and the print.
 
-## GitHub Pages
+## Running locally
 
-Serve index.html at the repository root. It includes the application, fonts and illustrations in one file. No external script, environment variable or server is required for this edition.
+Use Node.js 22 and npm.
 
-## Build
+```sh
+npm ci
+npm run dev
+```
 
-Use Node.js 22 or later. Run npm install, then npm run build. Publish the updated index.html. To preview locally, serve this directory with python -m http.server 8080 and visit http://localhost:8080.
+Open [localhost on port 8080](http://127.0.0.1:8080/). The development server rebuilds the JavaScript when a source file changes. Refresh the page to pick up edits.
 
-## Code map
+## Where to start
 
-- app/page.tsx and app/showcase.tsx — portfolio, project notes and illustration.
-- app/nexora — dashboard, schedules, customer records, stock, storefront, receipts and sales reports.
-- lib/nexora.ts — validation, pricing, booking constraints and sample data.
-- app/api-guide — description of the separate hosted API contract.
-- build.mjs — static edition packaging and route rewriting.
+- [Portfolio](app/page.tsx) holds the bio, project notes and links. [Showcase](app/showcase.tsx) draws the dashboard previews using sample figures.
+- [Nexora](app/nexora/page.tsx) connects the workspace navigation, forms and cart. Each screen has a separate component in the same directory.
+- [Business rules](lib/nexora.ts) check availability and stock, save the price at checkout and calculate which transactions count as revenue. Amounts are integer US cents. Sessions start on the hour in Addis Ababa.
+- [Storage](app/nexora/storage.ts) checks the saved revision before applying a change. Browsers with Web Locks serialize edits across tabs. A stale edit loads the latest records so the visitor can review them.
 
-The public demo uses browser storage and fictional data. It supports two example businesses, one-hour bookings in East Africa Time and USD amounts in integer cents. The revision check catches stale records, with the Web Locks API serializing updates where supported. Reset one business from Administration to return to the sample records. No real orders, charges or messages are sent.
+GitHub Pages runs entirely in the browser. The [API guide](app/api-guide/page.tsx) describes the separate server-backed edition. The public demo uses fictional records and never takes a payment or sends an email. To restore one business, select it and choose **Administration → Reset demo**.
 
-The hosted edition uses a signed-in workspace and a Cloudflare D1 conditional update. GitHub Pages serves the client-only version. The portfolio illustrations use example figures.
+## Publishing
 
-## Credits
+Run `npm run build` before committing. TypeScript checks the source and esbuild writes the production bundle to `assets/site.js`. GitHub Pages serves the root of `main`, so commit that bundle with any source changes. Stylesheets, fonts and images load directly from the repository.
 
-Inter, DM Mono, React, Lucide and related license notices are included in THIRD_PARTY.txt.
+See [third-party notices](THIRD_PARTY.txt) and the font licenses for [Inter](public/inter-OFL.txt) and [DM Mono](public/dm-mono-OFL.txt).

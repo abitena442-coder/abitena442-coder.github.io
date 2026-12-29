@@ -1,15 +1,21 @@
 {
   "name": "abi-tena-portfolio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "tsc --noEmit && esbuild app/main.tsx --bundle --minify --format=esm --target=es2022 --outfile=assets/site.js",
+    "dev": "esbuild app/main.tsx --bundle --format=esm --target=es2022 --outfile=assets/site.js --servedir=. --serve=127.0.0.1:8080"
   },
   "dependencies": {
-    "esbuild": "0.28.0",
+    "lucide-react": "1.31.0",
     "react": "19.2.6",
-    "react-dom": "19.2.6",
-    "lucide-react": "1.31.0"
+    "react-dom": "19.2.6"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "esbuild": "0.28.0",
+    "typescript": "5.9.3"
   }
 }

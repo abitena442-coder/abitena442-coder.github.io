@@ -3,7 +3,6 @@ import {
   UsersRound,
   ShoppingBag,
   ChartNoAxesCombined,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Plus,
@@ -34,13 +33,21 @@ function Rail({ current }: { current: string }) {
   );
 }
 
+const salesTrend =
+  "M1 76C20 71 27 58 43 63S65 71 82 61 101 38 119 43 138 55 157 44 171 29 190 34 209 42 223 33 241 15 260 19 278 30 294 19L318 6";
+
 export default function Showcase() {
   return (
     <div className="showcase">
-      <img className="ribbon" src="/ribbon.webp" alt="" fetchPriority="high" />
+      <img
+        className="ribbon"
+        src="./public/ribbon.webp"
+        alt=""
+        fetchPriority="high"
+      />
       <a
         className="floatCard schedule"
-        href="/nexora#bookings"
+        href="?view=nexora#bookings"
         aria-label="Open sample bookings in Nexora"
       >
         <Rail current="Bookings" />
@@ -71,7 +78,7 @@ export default function Showcase() {
       </a>
       <a
         className="floatCard client"
-        href="/nexora#customers"
+        href="?view=nexora#customers"
         aria-label="Open sample customer records in Nexora"
       >
         <Rail current="Customers" />
@@ -112,16 +119,14 @@ export default function Showcase() {
       </a>
       <a
         className="floatCard chart"
-        href="/nexora#analytics"
+        href="?view=nexora#analytics"
         aria-label="Open Nexora sales analytics with sample data"
       >
         <Rail current="Analytics" />
         <div className="pane">
           <div className="miniHead">
             <b>Sales</b>
-            <span className="miniPeriod">
-              Sample data
-            </span>
+            <span className="miniPeriod">Sample data</span>
           </div>
           <div className="miniNums">
             <div>
@@ -148,12 +153,9 @@ export default function Showcase() {
                 opacity=".12"
                 fill="none"
               />
+              <path d={salesTrend + "V88H1Z"} fill="url(#sky)" />
               <path
-                d="M1 76C20 71 27 58 43 63S65 71 82 61 101 38 119 43 138 55 157 44 171 29 190 34 209 42 223 33 241 15 260 19 278 30 294 19L318 6V88H1Z"
-                fill="url(#sky)"
-              />
-              <path
-                d="M1 76C20 71 27 58 43 63S65 71 82 61 101 38 119 43 138 55 157 44 171 29 190 34 209 42 223 33 241 15 260 19 278 30 294 19L318 6"
+                d={salesTrend}
                 fill="none"
                 stroke="var(--accent)"
                 strokeWidth="3"

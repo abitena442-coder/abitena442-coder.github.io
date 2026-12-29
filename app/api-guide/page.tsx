@@ -3,7 +3,7 @@ export default function Guide() {
   return (
     <main className="guide">
       <header className="betweenGuide">
-        <a href="/nexora">
+        <a href="?view=nexora">
           <NexMark /> Nexora
         </a>
         <ThemeToggle />
@@ -91,7 +91,7 @@ export default function Guide() {
         or stock before submitting again. HTTP 422 indicates an invalid change.
         A missing session returns 401 on writes.
       </p>
-      <a className="lineLink" href="/">
+      <a className="lineLink" href="./">
         Abi Tena · Portfolio
       </a>
     </main>
